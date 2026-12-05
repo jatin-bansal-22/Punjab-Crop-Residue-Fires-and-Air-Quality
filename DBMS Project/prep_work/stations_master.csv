@@ -1,0 +1,81 @@
+cpcb_code,state,city,station_name,agency,latitude,longitude
+256,Punjab,Amritsar,"Golden Temple, Amritsar",PPCB,31.6200,74.8765
+1549,Punjab,Bathinda,"Hardev Nagar, Bathinda",PPCB,30.2330,74.9078
+1438,Punjab,Jalandhar,"Civil Line, Jalandhar",PPCB,31.3219,75.5789
+1450,Punjab,Khanna,"Kalal Majra, Khanna",PPCB,30.7361,76.2097
+253,Punjab,Ludhiana,"Punjab Agricultural University, Ludhiana",PPCB,30.9028,75.8086
+255,Punjab,Mandi Gobindgarh,"RIMT University, Mandi Gobindgarh",PPCB,30.6500,76.3314
+1437,Punjab,Patiala,"Model Town, Patiala",PPCB,30.3494,76.3666
+1538,Punjab,Rupnagar,"Ratanpura, Rupnagar",Ambuja Cements,31.0325,76.5623
+5491,Chandigarh,Chandigarh,"Sector 22, Chandigarh",CPCC,30.7356,76.7757
+5127,Chandigarh,Chandigarh,"Sector-25, Chandigarh",CPCC,30.7515,76.7629
+5582,Chandigarh,Chandigarh,"Sector-53, Chandigarh",CPCC,30.7199,76.7386
+5024,Delhi,Delhi,"Alipur, Delhi",DPCC,28.8153,77.1530
+301,Delhi,Delhi,"Anand Vihar, Delhi",DPCC,28.6476,77.3158
+1420,Delhi,Delhi,"Ashok Vihar, Delhi",DPCC,28.6954,77.1817
+108,Delhi,Delhi,"Aya Nagar, Delhi",IMD,28.4707,77.1099
+1560,Delhi,Delhi,"Bawana, Delhi",DPCC,28.7762,77.0511
+104,Delhi,Delhi,"Burari Crossing, Delhi",IMD,28.7257,77.2012
+103,Delhi,Delhi,"CRRI Mathura Road, Delhi",IMD,28.5512,77.2736
+5393,Delhi,Delhi,"Chandni Chowk, Delhi",IITM,28.6568,77.2272
+118,Delhi,Delhi,"DTU, Delhi",CPCB,28.7500,77.1113
+1421,Delhi,Delhi,"Dr. Karni Singh Shooting Range, Delhi",DPCC,28.4986,77.2648
+1422,Delhi,Delhi,"Dwarka-Sector 8, Delhi",DPCC,28.5710,77.0719
+106,Delhi,Delhi,"IGI Airport (T3), Delhi",IMD,28.5628,77.1180
+114,Delhi,Delhi,"IHBAS, Dilshad Garden, Delhi",CPCB,28.6812,77.3025
+117,Delhi,Delhi,"ITO, Delhi",CPCB,28.6286,77.2411
+1423,Delhi,Delhi,"Jahangirpuri, Delhi",DPCC,28.7328,77.1706
+1424,Delhi,Delhi,"Jawaharlal Nehru Stadium, Delhi",DPCC,28.5803,77.2338
+5395,Delhi,Delhi,"Lodhi Road, Delhi",IITM,28.5883,77.2217
+109,Delhi,Delhi,"Lodhi Road, Delhi",IMD,28.5918,77.2273
+1425,Delhi,Delhi,"Major Dhyan Chand National Stadium, Delhi",DPCC,28.6113,77.2377
+122,Delhi,Delhi,"Mandir Marg, Delhi",DPCC,28.6364,77.2011
+1561,Delhi,Delhi,"Mundka, Delhi",DPCC,28.6847,77.0766
+115,Delhi,Delhi,"NSIT Dwarka, Delhi",CPCB,28.6091,77.0325
+1427,Delhi,Delhi,"Najafgarh, Delhi",DPCC,28.5702,76.9338
+1426,Delhi,Delhi,"Narela, Delhi",DPCC,28.8228,77.1020
+1429,Delhi,Delhi,"Nehru Nagar, Delhi",DPCC,28.5679,77.2505
+105,Delhi,Delhi,"North Campus, DU, Delhi",IMD,28.6574,77.1585
+1428,Delhi,Delhi,"Okhla Phase-2, Delhi",DPCC,28.5308,77.2713
+1431,Delhi,Delhi,"Patparganj, Delhi",DPCC,28.6238,77.2872
+125,Delhi,Delhi,"Punjabi Bagh, Delhi",DPCC,28.6740,77.1310
+1563,Delhi,Delhi,"Pusa, Delhi",DPCC,28.6396,77.1463
+107,Delhi,Delhi,"Pusa, Delhi",IMD,28.6396,77.1463
+124,Delhi,Delhi,"R K Puram, Delhi",DPCC,28.5633,77.1869
+1430,Delhi,Delhi,"Rohini, Delhi",DPCC,28.7325,77.1199
+113,Delhi,Delhi,"Shadipur, Delhi",CPCB,28.6515,77.1473
+119,Delhi,Delhi,"Sirifort, Delhi",CPCB,28.5504,77.2159
+1432,Delhi,Delhi,"Sonia Vihar, Delhi",DPCC,28.7105,77.2495
+1562,Delhi,Delhi,"Sri Aurobindo Marg, Delhi",DPCC,28.5313,77.1902
+1435,Delhi,Delhi,"Vivek Vihar, Delhi",DPCC,28.6723,77.3153
+1434,Delhi,Delhi,"Wazirpur, Delhi",DPCC,28.6998,77.1655
+5052,Haryana,Ambala,"Patti Mehar, Ambala",HSPCB,30.3796,76.7783
+5045,Haryana,Bahadurgarh,"Arya Nagar, Bahadurgarh",HSPCB,28.6701,76.9254
+5060,Haryana,Ballabgarh,"Nathu Colony, Ballabgarh",HSPCB,28.3419,77.3197
+5047,Haryana,Bhiwani,"H.B. Colony, Bhiwani",HSPCB,28.8062,76.1411
+5339,Haryana,Charkhi Dadri,"Mini Secretariat, Charkhi Dadri",HSPCB,28.5939,76.2707
+5044,Haryana,Dharuhera,"Municipal Corporation Office, Dharuhera",HSPCB,28.2068,76.7997
+5340,Haryana,Faridabad,"New Industrial Town, Faridabad",HSPCB,28.3907,77.3006
+5342,Haryana,Faridabad,"Sector 11, Faridabad",HSPCB,28.3761,77.3157
+5341,Haryana,Faridabad,"Sector 30, Faridabad",HSPCB,28.4417,77.3217
+263,Haryana,Faridabad,"Sector- 16A, Faridabad",HSPCB,28.4088,77.3099
+5054,Haryana,Fatehabad,"Huda Sector, Fatehabad",HSPCB,29.5037,75.4679
+5025,Haryana,Gurugram,"NISE Gwal Pahari, Gurugram",IMD,28.4227,77.1489
+5345,Haryana,Gurugram,"Sector-51, Gurugram",HSPCB,28.4227,77.0667
+5344,Haryana,Gurugram,"Teri Gram, Gurugram",HSPCB,28.4275,77.1465
+146,Haryana,Gurugram,"Vikas Sadan, Gurugram",HSPCB,28.4501,77.0263
+5057,Haryana,Hisar,"Urban Estate-II, Hisar",HSPCB,29.1406,75.7449
+5056,Haryana,Jind,"Police Lines, Jind",HSPCB,29.3078,76.3376
+5072,Haryana,Kaithal,"Rishi Nagar, Kaithal",HSPCB,29.8006,76.4155
+5049,Haryana,Karnal,"Sector-12, Karnal",HSPCB,29.6953,77.0027
+5043,Haryana,Kurukshetra,"Sector-7, Kurukshetra",HSPCB,29.9669,76.8759
+5055,Haryana,Mandikhera,"General Hospital, Mandikhera",HSPCB,27.9002,76.9938
+5039,Haryana,Manesar,"Sector-2 IMT, Manesar",HSPCB,28.3607,76.9361
+5053,Haryana,Narnaul,"Shastri Nagar, Narnaul",HSPCB,28.0602,76.1131
+5050,Haryana,Palwal,"Shyam Nagar, Palwal",HSPCB,28.1486,77.3321
+161,Haryana,Panchkula,"Sector-6, Panchkula",HSPCB,30.7058,76.8532
+5048,Haryana,Panipat,"Sector-18, Panipat",HSPCB,29.4980,76.9933
+147,Haryana,Rohtak,"MD University, Rohtak",HSPCB,28.5212,76.3714
+5051,Haryana,Sirsa,"F-Block, Sirsa",HSPCB,29.5364,75.0158
+5041,Haryana,Sonipat,"Murthal, Sonipat",HSPCB,29.0272,77.0621
+5046,Haryana,Yamuna Nagar,"Gobind Pura, Yamuna Nagar",HSPCB,30.1481,77.2893

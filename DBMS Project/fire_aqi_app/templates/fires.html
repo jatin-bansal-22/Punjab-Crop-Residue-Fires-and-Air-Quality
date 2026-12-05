@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+{% import "_macros.html" as b %}
+<h2>Fires by district</h2>
+<p class="sub">How many fire detections each district had. <span class="pill red">red bar</span> = the district has no air-quality station in our data.</p>
+<form class="filters" method="get">
+  <div><label>State</label><select name="state" onchange="this.form.submit()">
+    {% for s in states %}<option {{ 'selected' if s == state }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label>Year</label><select name="year" onchange="this.form.submit()">
+    <option value="all" {{ 'selected' if year == 'all' }}>All 2018-2023</option>
+    {% for y in years %}<option value="{{ y }}" {{ 'selected' if year == y|string }}>{{ y }}</option>{% endfor %}</select></div>
+</form>
+
+<div class="grid g2">
+  <div class="card"><h3>Detections per district</h3>
+    {% if districts %}<canvas id="dist" height="{{ [200, districts|length * 24 + 40]|max }}"></canvas>{% else %}<p>No fires for this selection.</p>{% endif %}
+  </div>
+  <div class="card"><h3>District table</h3>
+    <div class="scroll"><table>
+      <tr><th>District</th><th class="n">Fires</th><th class="n">Total intensity (MW)</th><th class="n">Stations</th></tr>
+      {% for d in districts %}<tr><td>{{ d.district_name }}</td><td class="n">{{ "{:,}".format(d.fires|int) }}</td>
+        <td class="n">{{ "{:,}".format(d.total_frp|int) }}</td><td class="n">{{ d.stations }}</td></tr>{% endfor %}
+    </table></div>
+  </div>
+</div>
+<div class="card"><h3>Fires per day - {{ state }}, {{ 'all years' if year == 'all' else year }}</h3>
+  <canvas id="daily" height="80"></canvas>
+  <div class="note" style="margin-top:12px">District boundaries are from the 2011 Census, so fires in districts created later (Fazilka, Pathankot, Malerkotla) are counted under their parent district. Fire counts are satellite detections (an index), not an exact number of burning fields.</div>
+  {{ b.sqlbox("district totals (reads the view v_district_year_fires)", sql1) }}
+  {{ b.sqlbox("fires per day", sql2) }}
+</div>
+<script>
+const D = {{ districts|tojson }};
+if (D.length) new Chart(document.getElementById('dist'), {
+  type:'bar', data:{ labels:D.map(r=>r.district_name),
+    datasets:[{ label:'fire detections', data:D.map(r=>r.fires),
+      backgroundColor:D.map(r=> r.stations==0 ? 'rgba(180,35,24,.7)' : 'rgba(11,110,110,.75)') }] },
+  options:{ indexAxis:'y', plugins:{legend:{display:false}} }
+});
+const T = {{ daily|tojson }};
+new Chart(document.getElementById('daily'), {
+  type:'line', data:{ labels:T.map(r=>r.d), datasets:[{ label:'fire detections', data:T.map(r=>r.fires),
+    borderColor:'#d9480f', backgroundColor:'rgba(217,72,15,.15)', fill:true, pointRadius:0, tension:.2 }] },
+  options:{ plugins:{legend:{display:false}}, scales:{ x:{ ticks:{ maxTicksLimit:14 } } } }
+});
+</script>
+{% endblock %}

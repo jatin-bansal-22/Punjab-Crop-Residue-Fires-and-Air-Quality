@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+{% import "_macros.html" as b %}
+<h2>Fires vs air quality</h2>
+<p class="sub">Does a day with more Punjab fires tend to have worse air - in Punjab, and downwind in Haryana, Delhi and Chandigarh? The chart shows the Pearson correlation between the daily number of Punjab fire detections and each state's average AQI measured 0 to 5 days <i>later</i> (burning seasons 2018-2023).</p>
+
+<div class="card">
+  <canvas id="c" height="95"></canvas>
+  <div class="note" style="margin-top:12px"><b>How to read it:</b> 1 = perfectly linked, 0 = no link. Values around 0.5-0.6 mean a clear, moderate link. There is <b>no sharp peak</b> at a particular delay: the link is strongest on the same day and fades slowly. Chandigarh has few stations and fewer days, so treat it with care.</div>
+  <div class="note bad"><b>Association is not cause.</b> Both fires and AQI rise every autumn, so part of the link is shared seasonality. The robustness checks below show what survives: the link holds in every season and without Diwali, but day-to-day changes are only weakly related. Weather, traffic and other sources also matter.</div>
+</div>
+<div class="card"><h3>The numbers</h3>
+  <div class="scroll"><table>
+    <tr><th>State</th><th class="n">Days after fires</th><th class="n">Days compared</th><th class="n">Correlation r</th></tr>
+    {% for r in rows %}<tr><td>{{ r.state_name }}</td><td class="n">{{ r.days_after_fires }}</td><td class="n">{{ r.n_days }}</td><td class="n">{{ r.correlation_r }}</td></tr>{% endfor %}
+  </table></div>
+  {{ b.sqlbox("correlation by state and delay (CTEs, LEFT JOIN, aggregate maths)", sql) }}
+</div>
+<div class="card">
+  <h3>Does the link hold up? Three robustness checks (Punjab fires vs Punjab AQI)</h3>
+  <div class="grid g2">
+    <div><b>1. Each season on its own</b>
+      <div class="scroll" style="max-height:none"><table>
+        <tr><th>Season</th><th class="n">AQI after (days)</th><th class="n">Days</th><th class="n">r</th></tr>
+        {% for r in seasons %}<tr><td>{{ r.season }}</td><td class="n">{{ r.days_after_fires }}</td><td class="n">{{ r.n_days }}</td><td class="n">{{ r.correlation_r }}</td></tr>{% endfor %}
+      </table></div>
+      <p style="font-size:13px;color:var(--muted)">The link appears in every season, so it is not an accident of pooling six years.</p></div>
+    <div><b>2. Without the days around Diwali</b>
+      <div class="scroll" style="max-height:none"><table>
+        <tr><th>Days used</th><th class="n">AQI after (days)</th><th class="n">Days</th><th class="n">r</th></tr>
+        {% for r in diwali %}<tr><td>{{ r.scenario }}</td><td class="n">{{ r.days_after_fires }}</td><td class="n">{{ r.n_days }}</td><td class="n">{{ r.correlation_r }}</td></tr>{% endfor %}
+      </table></div>
+      <p style="font-size:13px;color:var(--muted)">Removing 2 days before to 3 days after each Diwali barely changes the result, so firecrackers alone do not explain it.</p></div>
+  </div>
+  <div style="margin-top:14px"><b>3. Day-to-day changes only (the strictest test)</b>
+    <div class="scroll" style="max-height:none"><table>
+      <tr><th>Compared</th><th class="n">Days</th><th class="n">r</th></tr>
+      {% for r in changes %}<tr><td>{{ r.compared }}</td><td class="n">{{ r.n_days }}</td><td class="n">{{ r.correlation_r }}</td></tr>{% endfor %}
+    </table></div>
+    <p style="font-size:13px;color:var(--muted)">When we look only at how much fires and AQI <i>changed</i> from yesterday, the link is weak. Much of the main correlation is that both rise together every autumn.</p></div>
+  {{ b.sqlbox("season by season (Q13)", sql_s) }}
+  {{ b.sqlbox("without Diwali (Q14)", sql_d) }}
+  {{ b.sqlbox("day-to-day changes with LAG / LEAD window functions (Q15)", sql_c) }}
+</div>
+<script>
+const S = {{ series|tojson }};
+const colors = { 'Punjab':'#d9480f', 'Haryana':'#6a4c93', 'NCT of Delhi':'#1d2733', 'Chandigarh':'#0b6e6e' };
+new Chart(document.getElementById('c'), { type:'line',
+  data:{ labels:[0,1,2,3,4,5], datasets:Object.keys(S).map(k=>({ label:k, data:S[k], borderColor:colors[k], backgroundColor:colors[k], tension:.25 })) },
+  options:{ scales:{ y:{ min:0, max:1, title:{display:true,text:'correlation r'} }, x:{ title:{display:true,text:'days after the fires'} } } } });
+</script>
+{% endblock %}

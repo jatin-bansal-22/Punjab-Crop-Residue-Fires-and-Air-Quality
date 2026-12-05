@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+{% import "_macros.html" as b %}
+<h2>Alerts - trigger and transaction demo</h2>
+<p class="sub">Add a new (made-up, demo) AQI reading. A <b>trigger</b> inside MySQL runs automatically after every new reading and writes an alert if the AQI reaches an alert rule. Use <b>rollback</b> to see a transaction undo both the reading and its alert together. Demo readings must be dated 2024 or later so they never mix with the real 2017-2023 data.</p>
+
+{% if result %}<div class="note {{ 'good' if result.ok else 'bad' }}">{{ result.text }}</div>{% endif %}
+{% if err %}<div class="note bad">{{ err }}</div>{% endif %}
+
+<div class="grid g2">
+  <div class="card"><h3>Add a demo reading</h3>
+    <form method="post" class="filters">
+      <div><label>Station</label><select name="station_id">
+        {% for s in stations %}<option value="{{ s.station_id }}" {{ 'selected' if s.station_id == 1437 }}>{{ s.station_name }} ({{ s.agency_name }})</option>{% endfor %}</select></div>
+      <div><label>Date and time</label><input type="datetime-local" name="ts" value="{{ now }}" required></div>
+      <div><label>AQI (0-500)</label><input type="number" name="aqi" min="0" max="500" value="455" required style="width:90px"></div>
+      <div><label>What to do</label><select name="mode"><option value="commit">Save (COMMIT)</option><option value="rollback">Insert, then undo (ROLLBACK)</option></select></div>
+      <div><button type="submit">Insert reading</button></div>
+    </form>
+    <p style="font-size:13.5px;color:var(--muted)">Alert rules (table <code>alert_rule</code>):</p>
+    <table><tr><th>Rule</th><th class="n">From AQI</th></tr>
+      {% for r in rules %}<tr><td>{{ r.rule_name }}</td><td class="n">{{ r.min_aqi }}</td></tr>{% endfor %}</table>
+    <form method="post" action="/alerts/clear" style="margin-top:12px"><button class="danger" type="submit">Delete all demo readings and alerts</button></form>
+  </div>
+  <div class="card"><h3>Latest alerts (table <code>alert_log</code>)</h3>
+    {% if rows %}<div class="scroll"><table>
+      <tr><th>#</th><th>Rule</th><th>Station</th><th>Time</th><th class="n">AQI</th><th>Category</th></tr>
+      {% for r in rows %}<tr><td>{{ r.alert_id }}</td><td>{{ r.rule_name }}</td><td>{{ r.station_name }}</td><td>{{ r.ts_ist }}</td><td class="n">{{ r.aqi }}</td><td>{{ r.category }}</td></tr>{% endfor %}
+    </table></div>{% else %}<p>No alerts yet. Insert a reading with a high AQI (for example 455).</p>{% endif %}
+    {{ b.sqlbox("latest alerts (uses the stored function fn_aqi_category)", sql) }}
+  </div>
+</div>
+{% endblock %}

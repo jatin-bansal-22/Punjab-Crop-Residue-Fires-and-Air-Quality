@@ -1,0 +1,3 @@
+{% macro sqlbox(title, text) %}
+<details><summary>SQL used: {{ title }}</summary><pre>{{ text.strip() }}</pre></details>
+{% endmacro %}

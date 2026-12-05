@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card bad">
+  <h2>Something went wrong</h2>
+  <p class="sub">The page could not read the database.</p>
+  <pre>{{ error }}</pre>
+  <p>Check: is MySQL running? did you run <b>01</b> to <b>04</b> steps? (the Alerts and Fires pages use the view, function and trigger from <b>04_objects.sql</b>)</p>
+</div>
+{% endblock %}

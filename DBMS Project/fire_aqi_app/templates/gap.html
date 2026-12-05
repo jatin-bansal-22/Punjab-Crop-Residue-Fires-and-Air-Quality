@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+{% import "_macros.html" as b %}
+<h2>The monitoring gap</h2>
+<p class="sub">Where the fires are, and where the air-quality stations are.</p>
+<div class="grid g4">
+  <div class="card stat"><div class="v">{{ "{:,}".format(gapb.fires_in_districts_without_a_station|int) }}</div><div class="l">Punjab fire detections in districts with no station</div></div>
+  <div class="card stat"><div class="v">{{ gapb.pct_of_all_punjab_fires }}%</div><div class="l">of all Punjab fire detections</div></div>
+</div>
+<div class="card">
+  <h3>Two ways to measure the gap - they tell different stories</h3>
+  <div class="grid g2" style="margin-bottom:6px">
+    <div><p style="margin:0 0 6px"><b>By district</b> (fires in districts that have no station): <b>{{ gapb.pct_of_all_punjab_fires }}%</b> of Punjab's fires. This looks large, but districts are big and uneven, and a district with no station can still sit right beside one that has a station.</p></div>
+    <div><p style="margin:0 0 6px"><b>By distance</b> (how far each fire is from the nearest <i>Punjab</i> station): the chart below. This is the fairer measure of how far the fires are from any monitor.</p></div>
+  </div>
+  <canvas id="dist" height="70"></canvas>
+  <div class="scroll" style="max-height:none;margin-top:10px"><table>
+    <tr><th>Distance to nearest Punjab station</th><th class="n">Fires</th><th class="n">% of Punjab fires</th></tr>
+    {% for r in d %}<tr><td>{{ r.distance_to_nearest_punjab_station }}</td><td class="n">{{ "{:,}".format(r.fires) }}</td><td class="n">{{ r.pct_of_punjab_fires }}</td></tr>{% endfor %}
+  </table></div>
+  {{ b.sqlbox("distance to the nearest station (CROSS JOIN, Haversine, MIN, CASE buckets)", sqld) }}
+</div>
+<script>
+const D = {{ d|tojson }};
+new Chart(document.getElementById('dist'), { type:'bar',
+  data:{ labels:D.map(r=>r.distance_to_nearest_punjab_station.replace(/^[0-9]\) /,'')),
+         datasets:[{ label:'% of Punjab fires', data:D.map(r=>r.pct_of_punjab_fires), backgroundColor:'rgba(11,110,110,.75)' }] },
+  options:{ plugins:{legend:{display:false}}, scales:{ y:{ title:{display:true,text:'% of Punjab fire detections'}, beginAtZero:true } } } });
+</script>
+<div class="grid g2">
+  <div class="card"><h3>Punjab districts: fires and stations</h3>
+    <div class="scroll"><table>
+      <tr><th>District</th><th class="n">Fires</th><th class="n">% of Punjab</th><th class="n">Stations</th></tr>
+      {% for r in a %}<tr><td>{{ r.district_name }}</td><td class="n">{{ "{:,}".format(r.fires) }}</td><td class="n">{{ r.pct_of_punjab_fires }}</td>
+        <td class="n">{% if r.stations_in_district == 0 %}<span class="pill red">0</span>{% else %}{{ r.stations_in_district }}{% endif %}</td></tr>{% endfor %}
+    </table></div>
+    {{ b.sqlbox("districts (window function + correlated subquery)", sqla) }}
+  </div>
+  <div class="card"><h3>Every state in the database</h3>
+    <div class="scroll"><table>
+      <tr><th>State</th><th class="n">Fires</th><th class="n">Stations</th></tr>
+      {% for r in c %}<tr><td>{{ r.state_name }}</td><td class="n">{{ "{:,}".format(r.fires) }}</td><td class="n">{{ r.stations }}</td></tr>{% endfor %}
+    </table></div>
+    {{ b.sqlbox("states (correlated subqueries)", sqlc) }}
+  </div>
+</div>
+<div class="note">"No station" means none in CPCB's continuous-monitoring station list used in this project (PPCB may run other monitors). Districts follow the 2011 map, so the three newer Punjab districts are merged into their parents.</div>
+{{ b.sqlbox("the one-number summary (NOT EXISTS anti-join)", sqlb) }}
+{% endblock %}

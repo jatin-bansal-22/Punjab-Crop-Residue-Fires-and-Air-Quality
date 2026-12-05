@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+{% import "_macros.html" as b %}
+<h2>Station explorer</h2>
+<p class="sub">Pick a monitoring station, a burning season and a radius. The database finds every fire within that distance (bounding-box filter + Haversine distance) and lines it up with the station's own daily AQI. <b>Click a day on the chart</b> to see that day's fires on the map.</p>
+
+<form class="filters" method="get">
+  <div><label>Station</label><select name="station_id" onchange="this.form.submit()">
+    {% set ns = namespace(cur='') %}
+    {% for s in stations %}
+      {% if s.state_name != ns.cur %}{% if ns.cur %}</optgroup>{% endif %}<optgroup label="{{ s.state_name }}">{% set ns.cur = s.state_name %}{% endif %}
+      <option value="{{ s.station_id }}" {{ 'selected' if s.station_id == sid }}>{{ s.station_name }} ({{ s.agency_name }})</option>
+    {% endfor %}</optgroup></select></div>
+  <div><label>Season</label><select name="year" onchange="this.form.submit()">
+    {% for y in years %}<option value="{{ y }}" {{ 'selected' if y == year }}>{{ y }} (15 Sep - 30 Nov)</option>{% endfor %}</select></div>
+  <div><label>Radius around station</label><select name="radius" onchange="this.form.submit()">
+    {% for r in radii %}<option value="{{ r }}" {{ 'selected' if r == radius }}>{{ r }} km</option>{% endfor %}</select></div>
+</form>
+{% if msg %}<div class="note good">{{ msg }}</div>{% endif %}
+
+<div class="grid g4">
+  <div class="card stat"><div class="v">{{ info.station_name }}</div><div class="l">run by {{ info.agency_name }} - in {{ info.district_name }}, {{ info.state_name }} (district from the map)</div></div>
+  <div class="card stat"><div class="v">{{ '%.2f'|format(corr.r) if corr.r is not none else 'n/a' }}</div><div class="l">correlation of daily fires within {{ radius }} km vs this station's AQI ({{ corr.n_days }} days)</div></div>
+  <div class="card stat"><div class="v">{{ "{:,}".format(peak.fires) if peak else 'n/a' }}</div><div class="l">most fires in one day{% if peak %} ({{ peak.d }}){% endif %}</div></div>
+  <div class="card stat"><div class="v">{{ series|map(attribute='max_aqi')|max if series else 'n/a' }}</div><div class="l">highest single-hour AQI this season</div></div>
+</div>
+
+<div class="card">
+  <h3>Daily fires within {{ radius }} km vs daily average AQI</h3>
+  <canvas id="chart" height="95"></canvas>
+  <div class="note" style="margin-top:12px">Both lines usually climb through October and fall in late November, so part of any correlation is shared seasonality. Dips with almost no fires and low AQI can be cloudy or rainy days, when the satellite sees fewer fires and the air is cleaner at the same time.</div>
+</div>
+
+<div class="card">
+  <h3>Fires within {{ radius }} km on <span id="mapday">-</span> <span class="pill" id="mapn"></span></h3>
+  <div id="map"></div>
+</div>
+
+<div class="card">
+  <h3>Pre-computed summary table (filled by a stored procedure)</h3>
+  <p style="margin:0 0 8px">For this station, season and radius, the table <code>station_fire_exposure</code> currently holds
+     <b>{{ summ.rows_in_summary }}</b> day-rows ({{ "{:,}".format(summ.fires_total|int) }} fires in total).</p>
+  <form method="post" action="/station/refresh">
+    <input type="hidden" name="station_id" value="{{ sid }}"><input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="radius" value="{{ radius }}">
+    <button type="submit" class="alt">Run procedure sp_refresh_exposure for {{ year }} / {{ radius }} km</button>
+  </form>
+  <p style="color:var(--muted);font-size:13px;margin:8px 0 0">The procedure runs as one transaction: either every row is written or none. It can take up to a minute.</p>
+  {{ b.sqlbox("daily series", sql1) }}
+  {{ b.sqlbox("correlation (computed inside MySQL)", sql2) }}
+  {{ b.sqlbox("map points", sql3) }}
+</div>
+
+<script>
+const S = {{ series|tojson }};
+const ST = { id: {{ sid }}, lat: {{ info.latitude }}, lon: {{ info.longitude }}, name: {{ info.station_name|tojson }}, radius: {{ radius }} };
+const chart = new Chart(document.getElementById('chart'), {
+  data:{ labels:S.map(r=>r.d), datasets:[
+    { type:'bar', label:'fires within radius', data:S.map(r=>r.fires), backgroundColor:'rgba(217,72,15,.55)', yAxisID:'y' },
+    { type:'line', label:'station daily avg AQI', data:S.map(r=>r.avg_aqi), borderColor:'#0b6e6e', backgroundColor:'#0b6e6e', pointRadius:2, yAxisID:'y1', tension:.2 } ] },
+  options:{ onClick:(e, els)=>{ if(els.length){ showDay(S[els[0].index].d); } },
+    scales:{ y:{ beginAtZero:true, title:{display:true,text:'fire detections'} },
+             y1:{ position:'right', beginAtZero:true, title:{display:true,text:'AQI'}, grid:{drawOnChartArea:false} },
+             x:{ ticks:{ maxTicksLimit:16 } } } }
+});
+const map = L.map('map').setView([ST.lat, ST.lon], ST.radius > 100 ? 7 : 8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:12, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
+L.circle([ST.lat, ST.lon], { radius: ST.radius*1000, color:'#0b6e6e', weight:2, fillOpacity:.04 }).addTo(map);
+L.marker([ST.lat, ST.lon]).addTo(map).bindPopup(ST.name);
+let layer = L.layerGroup().addTo(map);
+async function showDay(day){
+  document.getElementById('mapday').textContent = day;
+  const res = await fetch(`/api/map?station_id=${ST.id}&radius=${ST.radius}&date=${day}`);
+  const pts = await res.json();
+  layer.clearLayers();
+  pts.forEach(p => L.circleMarker([p.lat, p.lon], { radius:3, color:'#d9480f', weight:1, fillOpacity:.7 }).addTo(layer));
+  document.getElementById('mapn').textContent = pts.length + ' fires' + (pts.length === 3000 ? ' (first 3,000 shown)' : '');
+}
+if (S.length) { const top = S.reduce((a,b)=> b.fires > a.fires ? b : a); showDay(top.d); }
+</script>
+{% endblock %}

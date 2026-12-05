@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+{% import "_macros.html" as b %}
+<h2>Overview</h2>
+<p class="sub">Every Oct-Nov, farm fires in Punjab coincide with some of India's worst air. This system stores fire detections and air-quality readings together, so one SQL question can link them.</p>
+
+<div class="grid g4">
+  <div class="card stat"><div class="v">{{ "{:,}".format(counts|selectattr('table','equalto','fire_detection')|map(attribute='rows')|first) }}</div><div class="l">fire detections (2018-2023, NASA satellite)</div></div>
+  <div class="card stat"><div class="v">{{ "{:,}".format(counts|selectattr('table','equalto','aqi_reading')|map(attribute='rows')|first) }}</div><div class="l">hourly AQI readings (2017-2023, CPCB)</div></div>
+  <div class="card stat"><div class="v">{{ gap.pct_of_all_punjab_fires }}%</div><div class="l">of Punjab's fires are in districts with <b>no</b> air-quality station</div></div>
+  <div class="card stat"><div class="v">{{ r_pb if r_pb is not none else 'n/a' }}</div><div class="l">correlation: Punjab daily fires vs Punjab AQI (autumn)</div></div>
+</div>
+
+<div class="card">
+  <h3>Punjab fires per year vs average autumn AQI (15 Sep - 30 Nov)</h3>
+  <canvas id="yearly" height="110"></canvas>
+  <div class="scroll" style="max-height:none;margin-top:12px"><table>
+    <tr><th>Season</th><th class="n">Punjab stations</th><th class="n">Haryana stations</th><th class="n">Delhi stations</th></tr>
+    {% for r in yearly %}<tr><td>{{ r.yr }}</td><td class="n">{{ r.punjab_stations }}</td><td class="n">{{ r.haryana_stations }}</td><td class="n">{{ r.delhi_stations }}</td></tr>{% endfor %}
+  </table></div>
+  <p style="font-size:13px;color:var(--muted);margin:6px 0 0">Stations that reported in each season. Haryana had only 5 in 2018 and 30 from 2020, so compare its line across years with care.</p>
+  <div class="note" style="margin-top:12px">Within a season, days with more fires tend to have worse air. Across years, the yearly fire total does <b>not</b> track the yearly AQI (2023 had the fewest fires but one of the worst AQI averages) - weather and other sources matter. This is association, not proof of cause.</div>
+  {{ b.sqlbox("yearly summary (two derived tables joined on year)", sql) }}
+</div>
+
+<div class="card">
+  <h3>What is inside the database</h3>
+  <div class="scroll"><table>
+    <tr><th>Table</th><th class="n">Rows</th></tr>
+    {% for c in counts %}<tr><td>{{ c.table }}</td><td class="n">{{ "{:,}".format(c.rows) }}</td></tr>{% endfor %}
+  </table></div>
+</div>
+
+<script>
+const Y = {{ yearly|tojson }};
+new Chart(document.getElementById('yearly'), {
+  data: { labels: Y.map(r => r.yr),
+    datasets: [
+      { type:'bar', label:'Punjab fire detections', data:Y.map(r=>r.punjab_fires), backgroundColor:'rgba(217,72,15,.55)', yAxisID:'y' },
+      { type:'line', label:'Punjab avg AQI', data:Y.map(r=>r.punjab_aqi), borderColor:'#0b6e6e', backgroundColor:'#0b6e6e', yAxisID:'y1', tension:.2 },
+      { type:'line', label:'Haryana avg AQI', data:Y.map(r=>r.haryana_aqi), borderColor:'#6a4c93', backgroundColor:'#6a4c93', yAxisID:'y1', tension:.2 },
+      { type:'line', label:'Delhi avg AQI', data:Y.map(r=>r.delhi_aqi), borderColor:'#1d2733', backgroundColor:'#1d2733', yAxisID:'y1', tension:.2 } ] },
+  options: { scales: { y:{ title:{display:true,text:'fire detections'}, beginAtZero:true },
+                       y1:{ position:'right', title:{display:true,text:'average AQI'}, grid:{drawOnChartArea:false} } } }
+});
+</script>
+{% endblock %}
