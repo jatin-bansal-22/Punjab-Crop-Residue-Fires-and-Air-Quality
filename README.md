@@ -18,7 +18,7 @@ Every October and November, farm fires in Punjab coincide with some of the worst
 
 ![ER diagram](ER-Diagram/er_diagram.png)
 
-More detail: [ER-Diagram/er_diagram.md](ER-Diagram/er_diagram.md)
+More detail: [DBMS Project/ER-Diagram/er_diagram.png](ER-Diagram/er_diagram.md)
 
 ## Repository Layout
 
